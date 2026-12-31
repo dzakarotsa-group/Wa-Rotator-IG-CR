@@ -8,54 +8,49 @@
             try {
                 console.log("[WA Rotator] rotate() dipanggil");
 
-                const numbers = [
-                    "628816384919",  // ...19  -> Mbak Nanik
-                    "6285743627297", // ...297 -> Mbak Laudia
-                    "6282339712997", // ...997 -> Mbak Anggia
+                // Nomor dan pesan disatukan supaya gampang diganti
+                const sales = [
+                    {
+                        number: "6285806056845", // Mbak Nisa
+                        message: "Halo mbak Nisa [OI] saya mau tanya info rumah yang ada di Instagram official?",
+                    },
+                    {
+                        number: "6285645441803", // Mbak Fita
+                        message: "Halo mbak Fita [OI] saya mau tanya info rumah yang ada di Instagram official?",
+                    },
                 ];
 
-                let index = localStorage.getItem("wa_index");
-                console.log("[WA Rotator] index dari localStorage:", index);
-
-                if (index === null) {
-                    index = 0;
-                } else {
-                    index = (parseInt(index, 10) + 1) % numbers.length;
+                // Pengunjung lama tetap ke sales yang sama, pengunjung baru diacak 50:50.
+                // try/catch: kalau localStorage diblokir browser, redirect tetap jalan.
+                const KEY = "wa_index_ig";
+                let index = NaN;
+                try {
+                    index = parseInt(localStorage.getItem(KEY), 10);
+                } catch (e) {
+                    console.warn("[WA Rotator] localStorage tidak bisa dibaca:", e);
                 }
-                localStorage.setItem("wa_index", index);
-                console.log("[WA Rotator] index terpilih:", index);
 
-                const selected = numbers[index];
-                console.log("[WA Rotator] nomor terpilih:", selected);
-
-                const lastTwo = selected.slice(-2);
-                const lastThree = selected.slice(-3);
-                console.log("[WA Rotator] lastTwo:", lastTwo, "| lastThree:", lastThree);
-
-                let message = "";
-                if (lastTwo === "19") {
-                    message = "Halo mbak Nanik [OT] saya mau tanya info rumah yang ada di Tiktok official?";
-                } else if (lastThree === "297") {
-                    message = "Halo mbak Laudia [OT] saya mau tanya info rumah yang ada di Tiktok official?";
-                } else if (lastThree === "997") {
-                    message = "Halo mbak Anggia [OT] saya mau tanya info rumah yang ada di Tiktok official?";
-                } else {
-                    message = "Halo kak [OT], saya mau tanya unitnya";
+                if (!(index >= 0 && index < sales.length)) {
+                    index = Math.floor(Math.random() * sales.length);
+                    try {
+                        localStorage.setItem(KEY, index);
+                    } catch (e) {
+                        console.warn("[WA Rotator] localStorage tidak bisa ditulis:", e);
+                    }
                 }
-                console.log("[WA Rotator] pesan:", message);
 
-                const encoded = encodeURIComponent(message);
-                const waUrl = "https://wa.me/" + selected + "?text=" + encoded;
+                const selected = sales[index];
+                const waUrl = "https://wa.me/" + selected.number +
+                    "?text=" + encodeURIComponent(selected.message);
                 console.log("[WA Rotator] URL tujuan:", waUrl);
 
                 document.getElementById("manual-link").href = waUrl;
-                document.getElementById("status").innerText = "Redirect ke: " + selected;
+                document.getElementById("status").innerText = "Redirect ke: " + selected.number;
 
                 window.location.href = waUrl;
 
             } catch (err) {
-                // Kalau ada error apapun, tampilkan di layar (bukan cuma di console)
-                // supaya kamu langsung lihat pesan errornya tanpa perlu buka DevTools.
+                // Tampilkan error di layar supaya langsung terlihat tanpa DevTools
                 console.error("[WA Rotator] ERROR:", err);
                 document.getElementById("status").innerText =
                     "Terjadi error: " + err.message + " (screenshot ini dan kirim ke developer)";
